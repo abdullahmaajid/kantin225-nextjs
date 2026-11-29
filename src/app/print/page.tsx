@@ -20,15 +20,15 @@ function PrintContent() {
     fetch("/api/orders")
       .then((r) => r.json())
       .then((d) => {
-        const list: OrderRow[] = d.orders || [];
+        const list: OrderRow[] = (d.orders || []).map((o: OrderRow) => ({ ...o, id: Number(o.id) }));
         setOrders(list);
         if (!initialId && list.length > 0) {
-          setSelectedId(list[0].id);
+          setSelectedId(Number(list[0].id));
         }
       });
   }, [initialId]);
 
-  const selected = orders.find((o) => o.id === selectedId) || null;
+  const selected = orders.find((o) => Number(o.id) === Number(selectedId)) || null;
 
   function generatePDF() {
     if (!selected) return;

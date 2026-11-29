@@ -8,7 +8,7 @@ export async function GET() {
 
   const sql = getSql();
   const items = await sql`
-    SELECT id, category, name, price::float8 AS price, img, description
+    SELECT id::int AS id, category, name, price::float8 AS price, img, description
     FROM menu_items
     ORDER BY id DESC
   `;

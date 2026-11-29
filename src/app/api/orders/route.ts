@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const orders =
     startDate && endDate
       ? await sql`
-          SELECT id, customer_name, date::text AS date, payment_method,
+          SELECT id::int AS id, customer_name, date::text AS date, payment_method,
                  total_price::float8 AS total_price, amount_paid::float8 AS amount_paid,
                  change_due::float8 AS change_due, transfer_proof, created_at
           FROM orders
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
           ORDER BY created_at DESC, id DESC
         `
       : await sql`
-          SELECT id, customer_name, date::text AS date, payment_method,
+          SELECT id::int AS id, customer_name, date::text AS date, payment_method,
                  total_price::float8 AS total_price, amount_paid::float8 AS amount_paid,
                  change_due::float8 AS change_due, transfer_proof, created_at
           FROM orders
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   const items =
     orderIds.length > 0
       ? await sql`
-          SELECT id, order_id, menu_item_id, item_name, quantity,
+          SELECT id::int AS id, order_id::int AS order_id, menu_item_id::int AS menu_item_id, item_name, quantity::int AS quantity,
                  price::float8 AS price, total::float8 AS total
           FROM order_items
           WHERE order_id = ANY(${orderIds}::bigint[])
