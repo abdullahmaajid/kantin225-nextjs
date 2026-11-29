@@ -87,13 +87,23 @@ export async function POST(req: NextRequest) {
   `;
 
   const order = created[0];
-  for (const item of items) {
-    const lineTotal = Number(item.price) * Number(item.quantity);
-    await sql`
-      INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, price, total, created_at, updated_at)
-      VALUES (${order.id}, ${item.id ? Number(item.id) : null}, ${String(item.name)}, ${Number(item.quantity)}, ${Number(item.price)}, ${lineTotal}, NOW(), NOW())
-    `;
-  }
+  const menuIds = items.map((i: { id?: number }) => (i.id ? Number(i.id) : null));
+  const names = items.map((i: { name: string }) => String(i.name));
+  const qtys = items.map((i: { quantity: number }) => Number(i.quantity));
+  const prices = items.map((i: { price: number }) => Number(i.price));
+  const totals = items.map((i: { price: number; quantity: number }) => Number(i.price) * Number(i.quantity));
+
+  await sql`
+    INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, price, total, created_at, updated_at)
+    SELECT ${order.id}, m_id, i_name, qty, prc, tot, NOW(), NOW()
+    FROM UNNEST(
+      ${menuIds}::bigint[],
+      ${names}::text[],
+      ${qtys}::int[],
+      ${prices}::numeric[],
+      ${totals}::numeric[]
+    ) AS t(m_id, i_name, qty, prc, tot)
+  `;
 
   return NextResponse.json({ order }, { status: 201 });
 }

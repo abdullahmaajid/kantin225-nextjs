@@ -45,8 +45,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadData(startDate, endDate);
-    fetch("/api/menu").catch(() => {});
-    setUsername(document.cookie.includes("kantin225_session") ? "kasir" : "kasir");
   }, [loadData, startDate, endDate]);
 
   const d7 = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
